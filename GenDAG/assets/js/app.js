@@ -384,7 +384,7 @@ const navLinks = $$('.nav-links a');
 const spy = new IntersectionObserver(ents => {
   for (const en of ents) if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
 }, { rootMargin: '-45% 0px -50% 0px' });
-['overview', 'explorer', 'results', 'gallery'].forEach(id => spy.observe(document.getElementById(id)));
+['overview', 'explorer', 'results', 'gallery', 'citation'].forEach(id => spy.observe(document.getElementById(id)));
 
 function seg(el, items, cur, onPick) {
   el.innerHTML = '';
@@ -1140,5 +1140,32 @@ const COLOR_OF = n => n.startsWith('GenDAG w/ Qwen') ? '#2a78d6' : n.startsWith(
     });
   }
   draw();
+})();
+
+/* ------------------------------------------------------------------ citation copy */
+(function citeCopy() {
+  const btn = $('#copy-bib'), code = $('#bib-code');
+  if (!btn || !code) return;
+  let timer;
+  const done = () => {
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  };
+  btn.addEventListener('click', async () => {
+    const text = code.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      done();
+    } catch {
+      const ta = h('textarea', { style: 'position:fixed;opacity:0' }, text);
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      done();
+    }
+  });
 })();
 })();

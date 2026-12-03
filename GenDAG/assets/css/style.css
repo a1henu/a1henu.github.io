@@ -545,3 +545,11 @@ table.data td.second { text-decoration: underline; text-underline-offset: 3px; }
   #teaser-root:empty { aspect-ratio: auto; height: calc(880px * 612 / 1614); }
   #overview-root:empty::before { aspect-ratio: auto; height: calc(880px * 592 / 1244); margin-bottom: 72px; }
 }
+
+/* ---------- citation ---------- */
+.cite-head { margin-bottom: 12px; }
+.cite-label { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cite-copy { margin-left: auto; }
+.cite-copy.copied { color: var(--good); border-color: #c6e9d4; background: #effaf1; }
+.cite-pre { margin: 0; padding: 14px 16px; background: var(--soft); border: 1px solid var(--line-2); border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+.cite-pre code { background: none; border: 0; padding: 0; border-radius: 0; font-size: inherit; color: inherit; }
