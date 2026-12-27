@@ -4,27 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chenxu Bai (白晨旭)</title>
-    <meta name="description" content="Chenxu Bai (白晨旭) — undergraduate at the School of EECS, Peking University. Computer vision, computational photography, and multimodal foundation models.">
+    <meta name="description" content="Chenxu Bai (白晨旭) — undergraduate at the School of EECS, Peking University. Large language models, agents, and unified multimodal foundation models.">
     <meta name="author" content="Chenxu Bai">
 
-    <!-- Explicitly declare "no icon". Without this the browser still requests
-         /favicon.ico and will happily keep showing a previously cached one. -->
     <link rel="icon" href="data:,">
-
-    <!-- Social share preview. Swap og:image for a dedicated 1200x630 card if you make one. -->
     <link rel="canonical" href="https://a1henu.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Chenxu Bai">
     <meta property="og:url" content="https://a1henu.github.io/">
     <meta property="og:title" content="Chenxu Bai (白晨旭)">
-    <meta property="og:description" content="Undergraduate at the School of EECS, Peking University. Computer vision, computational photography, and multimodal foundation models.">
+    <meta property="og:description" content="Undergraduate at the School of EECS, Peking University. Large language models, agents, and unified multimodal foundation models.">
     <meta property="og:image" content="https://a1henu.github.io/publications/AE2VID/AE2VID_teaser.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Chenxu Bai (白晨旭)">
-    <meta name="twitter:description" content="Undergraduate at the School of EECS, Peking University. Computer vision, computational photography, and multimodal foundation models.">
+    <meta name="twitter:description" content="Undergraduate at the School of EECS, Peking University. Large language models, agents, and unified multimodal foundation models.">
     <meta name="twitter:image" content="https://a1henu.github.io/publications/AE2VID/AE2VID_teaser.png">
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/homepage.css">
 
     <!-- Resolve the theme before first paint so there is no flash of the wrong one. -->
     <script>
@@ -37,155 +33,318 @@
         })();
     </script>
 </head>
-<body>
-
-    <a class="skip-link" href="#main">Skip to content</a>
+<body id="top">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+        <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+        <symbol id="cap" viewBox="0 0 24 24">
+            <path d="m1 9 11-5 11 5-11 5zM5 11v5q7 5.8 14 0v-5M22 10v6"/>
+        </symbol>
+        <symbol id="mail" viewBox="0 0 24 24">
+            <rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6q1 .8 2 0l8-6"/>
+        </symbol>
+    </svg>
 
     <header class="topbar">
-        <div class="topbar-inner">
-            <a class="topbar-brand" href="#top">Chenxu Bai</a>
-            <nav class="topbar-nav" aria-label="Sections">
-                <a class="hue-blue" href="#about">About</a>
-                <a class="hue-teal" href="#news">News</a>
-                <a class="hue-plum" href="#publications">Publications</a>
-                <a class="hue-rust" href="#contact">Contact</a>
-                <a class="hue-ochre" href="files/CV_Chenxu.pdf">CV</a>
+        <div class="wrap bar">
+            <a class="brand" href="#top">Chenxu Bai</a>
+            <nav aria-label="Sections" id="sections">
+                <a href="#about" aria-current="location">About</a>
+                <a href="#news">News</a>
+                <a href="#publications">Publications</a>
+                <a href="#education">Education</a>
+                <a href="#contact">Contact</a>
             </nav>
-            <button class="theme-toggle" type="button" id="theme-toggle"
-                    aria-label="Switch color theme" title="Switch color theme">
-                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13a1 1 0 0 1 1 1v1.5a1 1 0 0 1-2 0V5a1 1 0 0 1 1-1zm0 14a1 1 0 0 1 1 1v1.5a1 1 0 0 1-2 0V19a1 1 0 0 1 1-1zM4 12a1 1 0 0 1 1-1h1.5a1 1 0 0 1 0 2H5a1 1 0 0 1-1-1zm13.5-1H19a1 1 0 0 1 0 2h-1.5a1 1 0 0 1 0-2zM6.34 5.34a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 0 1-1.41 1.41L6.34 6.75a1 1 0 0 1 0-1.41zm8.85 8.85a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 0 1-1.41 1.41l-1.06-1.06a1 1 0 0 1 0-1.41zm2.47-8.85a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 0 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0zM9.81 14.19a1 1 0 0 1 0 1.41l-1.06 1.06a1 1 0 0 1-1.41-1.41l1.06-1.06a1 1 0 0 1 1.41 0z"/></svg>
-                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 14.2a9 9 0 0 1-11.5-11.5 1 1 0 0 0-1.3-1.2A10.5 10.5 0 1 0 22.5 15.5a1 1 0 0 0-1.2-1.3z"/></svg>
+            <button id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 13.4A9 9 0 0 1 10.6 3.2a9 9 0 1 0 10.2 10.2Z"/>
+                </svg>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                </svg>
+            </button>
+            <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sections">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+                <svg class="close" aria-hidden="true"><use href="#close"/></svg>
             </button>
         </div>
     </header>
 
-    <main class="page" id="main">
-
-        <section class="hero" id="top">
-            <div class="hero-photo">
-                <!-- Two portraits; one is picked at random on each page load. -->
-                <img id="hero-photo-img" width="600" height="600"
-                     alt="Portrait of Chenxu Bai">
-                <noscript><img src="images/avatar1.jpg" width="600" height="600"
-                     alt="Portrait of Chenxu Bai"></noscript>
-                <script>
-                    (function () {
-                        var photos = ["images/avatar1.jpg", "images/avatar2.jpg"];
-                        document.getElementById("hero-photo-img").src =
-                            photos[Math.floor(Math.random() * photos.length)];
-                    })();
-                </script>
+    <main id="main" class="wrap">
+        <section id="about" aria-labelledby="name">
+            <h1 id="name">Chenxu Bai <span lang="zh-Hans">白晨旭</span></h1>
+            <div class="roles">
+                <p class="academic">
+                    <svg aria-hidden="true"><use href="#cap"/></svg>
+                    <span>Undergraduate ’28 <span class="sep">·</span>
+                        <span class="affiliation"><a href="https://eecs.pku.edu.cn/">School of EECS</a>,
+                            <a href="https://www.pku.edu.cn/">Peking University</a></span>
+                    </span>
+                </p>
+                <p>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/>
+                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12q9 4 18 0m-9 1v2"/>
+                    </svg>
+                    <span>Research Intern
+                        <span class="affiliation"><a href="https://mimo.xiaomi.com">@Xiaomi MiMo</a>
+                            &amp; <a href="https://github.com/PKU-YuanGroup">@PKU-Yuan Lab</a></span>
+                    </span>
+                </p>
             </div>
-            <div class="hero-body">
-                <h1 class="hero-name">Chenxu Bai<span class="hero-name-cjk">白晨旭</span></h1>
-                <p class="hero-affiliation">
-                    Undergraduate ·
-                    <a href="https://eecs.pku.edu.cn/">School of EECS</a>,
-                    <a href="https://www.pku.edu.cn/">Peking University</a>
-                </p>
-                <p class="hero-affiliation">
-                    Research Intern · <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a>
-                    &amp; <a href="https://github.com/PKU-YuanGroup">PKU-Yuan Lab</a>
-                </p>
-                <div class="hero-links">
-                    <a class="pill hue-blue" href="mailto:chenxu.bai@stu.pku.edu.cn">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                        Email
-                    </a>
-                    <a class="pill hue-plum" href="https://github.com/a1henu" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-                        GitHub
-                    </a>
-                    <a class="pill hue-rust" href="https://scholar.google.com/citations?user=SwqOhEIAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>
-                        Scholar
-                    </a>
-                    <a class="pill hue-ochre" href="files/CV_Chenxu.pdf">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 2.5L18.5 10H14a1 1 0 0 1-1-1V4.5zM8 13h8v1.6H8V13zm0 3.4h8V18H8v-1.6z"/></svg>
-                        CV
-                    </a>
+
+            <div class="bio">
+                <p>My research focuses on <strong>large language models</strong> and
+                    <strong>unified multimodal foundation models</strong>. I’m currently scaling reinforcement learning
+                    for LLM agents to develop general-purpose physical intelligence.</p>
+                <p>At Xiaomi MiMo, I work on LLM post-training for Robot Use Agent.</p>
+            </div>
+
+            <div class="socials">
+                <a href="mailto:chenxu.bai@stu.pku.edu.cn"><svg aria-hidden="true"><use href="#mail"/></svg>Email</a>
+                <a href="https://github.com/a1henu" target="_blank" rel="noopener">
+                    <svg class="filled" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+                <a href="https://scholar.google.com/citations?user=SwqOhEIAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener">
+                    <svg class="filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>
+                    Google Scholar
+                </a>
+                <a href="files/CV_Chenxu.pdf" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/>
+                    </svg>
+                    CV
+                </a>
+            </div>
+
+            <div class="photos" role="group" aria-label="Portraits">
+                <div class="print back" aria-hidden="true"><img src="images/avatar2.jpg" width="600" height="600" alt="Chenxu Bai photographing the shoreline in black and white"></div>
+                <div class="print front">
+                    <button class="portrait" aria-label="Show next portrait">
+                        <img src="images/avatar1.jpg" width="600" height="600" alt="Chenxu Bai with a camera on a tree-lined street">
+                    </button>
+                    <div class="photo-controls">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 7h3l2-3h8l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <span aria-live="polite" aria-atomic="true"><b>01</b> / 02</span>
+                        <button aria-label="Previous portrait"><svg aria-hidden="true" class="prev"><use href="#arrow"/></svg></button>
+                        <button aria-label="Next portrait"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section class="section" id="about">
-            <h2><span class="h-emoji" aria-hidden="true">👋</span>About</h2>
-            <p>
-                I'm Chenxu Bai (白晨旭), an undergraduate student majoring in Computer Science at the
-                <a href="https://eecs.pku.edu.cn/">School of Electronics Engineering and Computer Science</a>,
-                <a href="https://www.pku.edu.cn/">Peking University</a>.
-            </p>
-            <p>
-                My research focuses on LLMs and unified multimodal foundation models.
-                More recently, I have been scaling RL for agentic LLMs toward general-purpose physical intelligence.
-            </p>
-            <p>
-                I am currently a research intern at the <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a> team, where I
-                am working on LLM post-training, especially for Robot Use Agent.
-                I am also a research intern at <a href="https://github.com/PKU-YuanGroup">PKU-Yuan Lab</a>.
-            </p>
-            <p>
-                For more details, please check out my <a href="files/CV_Chenxu.pdf">CV</a>.
-            </p>
-            <div class="tag-row">
-                <span class="tag hue-blue">Large Language Models</span>
-                <span class="tag hue-blue">Agents</span>
-                <span class="tag hue-plum">Multimodal Foundation Models</span>
-            </div>
-        </section>
-
-        <section class="section" id="news">
-            <h2><span class="h-emoji" aria-hidden="true">🔥</span>News</h2>
-            <ul class="news-list">
-                <li data-kind="release">
-                    <span class="news-date">2026.09</span>
-                    <span class="news-body">
-                        <a href="https://mimo.xiaomi.com/mimo-v2-6"><b>MiMo-V2.6</b></a> is released!
-                        Honored to have contributed to this work.
-                    </span>
+        <section id="news">
+            <h2>News</h2>
+            <ul class="timeline">
+                <li>
+                    <time datetime="2026-09">Sep 2026</time>
+                    <p><a href="https://mimo.xiaomi.com/mimo-v2-6">MiMo-V2.6</a> was released! I’m honored to have contributed to this work.</p>
                 </li>
-                <li data-kind="release">
-                    <span class="news-date">2026.08</span>
-                    <span class="news-body">
-                        <b>UniWorld-Design</b> technical report is released.
-                    </span>
+                <li>
+                    <time datetime="2026-08">Aug 2026</time>
+                    <p>The <a href="https://arxiv.org/pdf/2608.03971">UniWorld-Design</a> technical report is out.</p>
                 </li>
-                <li data-kind="position">
-                    <span class="news-date">2026.06</span>
-                    <span class="news-body">
-                        Started as a research intern at the <b>Xiaomi MiMo</b> team.
-                    </span>
+                <li>
+                    <time datetime="2026-06">Jun 2026</time>
+                    <p>I joined the <a href="https://mimo.xiaomi.com">Xiaomi MiMo</a> team as a research intern.</p>
                 </li>
-                <li data-kind="paper">
-                    <span class="news-date">2026.02</span>
-                    <span class="news-body">
-                        <b>AE2VID</b> is accepted to <b>CVPR 2026</b>.
-                    </span>
+                <li>
+                    <time datetime="2026-02">Feb 2026</time>
+                    <p><a href="https://a1henu.github.io/AE2VID/">AE2VID</a> was accepted to <strong>CVPR 2026</strong>.</p>
                 </li>
             </ul>
         </section>
 
-        <section class="section" id="education">
-            <h2><span class="h-emoji" aria-hidden="true">🎓</span>Education</h2>
-            <div class="education-list">
+        <section id="publications">
+            <div class="section-heading">
+                <h2>Publications</h2>
+                <div class="views" role="group" aria-label="Publication layout">
+                    <button aria-label="List view" title="List view" aria-pressed="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg>
+                    </button>
+                    <button aria-label="Grid view" title="Grid view" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="papers">
+                <article class="publication-card">
+                    <button class="publication-teaser" aria-label="Enlarge figures" aria-haspopup="dialog">
+                        <img class="teaser-still" loading="lazy"
+                             src="publications/GenDAG/GenDAG_teaser.png"
+                             alt="GenDAG teaser figure">
+                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
+                             src="publications/GenDAG/GenDAG_overview.png">
+                    </button>
+                    <div class="publication-content">
+                        <h3 class="publication-title">
+                            <a href="https://a1henu.github.io/GenDAG/">GenDAG: Rivaling Proprietary Image Generators with Open Models and Agentic Planning</a>
+                        </h3>
+                        <p class="publication-venue">
+                            <span class="publication-badge preprint">Preprint</span>
+                            arXiv: 2611.36311, 2026
+                        </p>
+                        <p class="publication-authors">
+                            <b>Chenxu Bai</b>, Yixin Yang, Beier Xiao, Chengxuan Zhu, Chun Chen, Qibin Yang, Rang Li, Sinan Du, Taoyu Yang, Yuechen Zhang, Yuzhe Weng, Zhaojun Huang, Boxin Shi†, Shuhuai Ren†
+                        </p>
+                        <div class="publication-links">
+                            <a href="https://a1henu.github.io/GenDAG/">Website</a>
+                            <a href="https://arxiv.org/pdf/2611.36311">Paper</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="publication-card">
+                    <button class="publication-teaser" aria-label="Enlarge figures" aria-haspopup="dialog">
+                        <img class="teaser-still" loading="lazy"
+                             src="publications/MiMo-V2.6/MiMo-V2.6_teaser.jpg"
+                             alt="MiMo-V2.6 release artwork with climbers ascending a mountain">
+                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
+                             src="publications/MiMo-V2.6/MiMo-V2.6_architecture.png">
+                    </button>
+                    <div class="publication-content">
+                        <h3 class="publication-title">
+                            <a href="https://mimo.xiaomi.com/mimo-v2-6">MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement</a>
+                        </h3>
+                        <p class="publication-venue">
+                            <span class="publication-badge report">Tech Report</span>
+                            <span class="publication-badge preprint">Preprint</span>
+                            arXiv: 2610.11959, 2026
+                        </p>
+                        <p class="publication-authors">
+                            LLM-Core Xiaomi
+                        </p>
+                        <div class="publication-links">
+                            <a href="https://mimo.xiaomi.com/mimo-v2-6">Blog</a>
+                            <a href="https://arxiv.org/pdf/2610.11959">Technical Report</a>
+                            <a href="https://huggingface.co/collections/XiaomiMiMo/mimo-v26">Hugging Face</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="publication-card">
+                    <button class="publication-teaser" aria-label="Enlarge figures" aria-haspopup="dialog">
+                        <img class="teaser-still" loading="lazy"
+                             src="publications/UniWorld-Design/UniWorld-Design_teaser.png"
+                             alt="UniWorld-Design teaser figure">
+                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
+                             src="publications/UniWorld-Design/UniWorld-Design_pipeline.png">
+                    </button>
+                    <div class="publication-content">
+                        <h3 class="publication-title">
+                            <a href="https://rabbitvis.rabbitpre.com/blog">UniWorld-Design: From Pixel Generation to Layer-Native Design</a>
+                        </h3>
+                        <p class="publication-venue">
+                            <span class="publication-badge report">Tech Report</span>
+                            <span class="publication-badge preprint">Preprint</span>
+                            arXiv: 2608.03971, 2026
+                        </p>
+                        <p class="publication-authors">
+                            UniWorld Team
+                        </p>
+                        <div class="publication-links">
+                            <a href="https://rabbitvis.rabbitpre.com/blog">Blog</a>
+                            <a href="https://arxiv.org/pdf/2608.03971">Technical Report</a>
+                            <a href="https://mp.weixin.qq.com/s/XhVRP7vbo8G0U6tklcpYQg">机器之心</a>
+                            <a href="https://mp.weixin.qq.com/s/VeNtvie4gpmiBtKGofqbrQ">量子位</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="publication-card">
+                    <button class="publication-teaser" aria-label="Enlarge figures" aria-haspopup="dialog">
+                        <img class="teaser-still" loading="lazy"
+                             src="publications/AE2VID/AE2VID_teaser.png"
+                             alt="AE2VID teaser figure">
+                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
+                             src="publications/AE2VID/AE2VID_pipeline.png">
+                    </button>
+                    <div class="publication-content">
+                        <h3 class="publication-title">
+                            <a href="https://a1henu.github.io/AE2VID/">AE2VID: Event-based Video Reconstruction via Aperture Modulation</a>
+                        </h3>
+                        <p class="publication-venue">
+                            <span class="publication-badge academic">CVPR 2026</span>
+                            IEEE/CVF Conference on Computer Vision and Pattern Recognition
+                        </p>
+                        <p class="publication-authors">
+                            <b>Chenxu Bai</b>*, Boyu Li*, Peiqi Duan†, Xinyu Zhou, Hanyue Lou, Boxin Shi†
+                        </p>
+                        <div class="publication-links">
+                            <a href="https://a1henu.github.io/AE2VID/">Website</a>
+                            <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Bai_AE2VID_Event-based_Video_Reconstruction_via_Aperture_Modulation_CVPR_2026_paper.pdf">Paper</a>
+                            <a href="https://github.com/a1henu/AE2VID">Code</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="education">
+            <h2>Education</h2>
                 <!-- <div class="experience-item">
                     <div class="date">2020.09 - 2023.07</div>
                     <div class="details">Tianjin No.1 High School</div>
                     <div class="position">High School Student</div>
                 </div> -->
-                <div class="experience-item">
-                    <div class="date">2025.09 – Present</div>
-                    <div class="details">School of EECS, Peking University</div>
-                    <div class="position">Undergraduate, Computer Science</div>
+            <div class="degree">
+                <div>
+                    <h3><a href="https://www.pku.edu.cn/">Peking University</a></h3>
+                    <p>Undergraduate in Computer Science <span class="sep">·</span> <a href="https://eecs.pku.edu.cn/" title="School of Electronics Engineering and Computer Science">School of EECS</a></p>
                 </div>
-                <div class="experience-item">
-                    <div class="date">2023.09 – 2025.09</div>
-                    <div class="note">(transferred to CS; currently a minor)</div>
-                    <div class="details">College of Engineering, Peking University</div>
-                    <div class="position">Undergraduate, Robotic Engineering</div>
+                <span class="dates">Sep 2025 – Present</span>
+            </div>
+            <div class="degree">
+                <div>
+                    <h3>Peking University</h3>
+                    <p>Undergraduate in Robotic Engineering <span class="sep">·</span> College of Engineering</p>
+                    <p class="note">I transferred to Computer Science and now minor in Robotic Engineering.</p>
                 </div>
+                <span class="dates">Sep 2023 – Sep 2025</span>
             </div>
         </section>
+
+        <section id="contact">
+            <h2>Contact</h2>
+            <p>I’m happy to chat about research, collaborations, or anything in between.</p>
+            <div class="contact-links">
+                <a href="mailto:chenxu.bai@stu.pku.edu.cn">chenxu.bai@stu.pku.edu.cn</a>
+                <a href="https://github.com/a1henu" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+                <a href="https://scholar.google.com/citations?user=SwqOhEIAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener">Google Scholar <svg aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        <span>© 2026 Chenxu Bai</span>
+        <span id="last-update"></span>
+        <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </footer>
+
+    <dialog id="viewer" aria-labelledby="viewer-title">
+        <div class="viewer-bar">
+            <h3 id="viewer-title"></h3>
+            <button aria-label="Close figures" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+        </div>
+        <div class="figure-scroll">
+            <button aria-label="Zoom figure" aria-pressed="false"><img alt=""></button>
+        </div>
+        <div class="viewer-bar">
+            <button aria-label="Previous figure"><svg aria-hidden="true" class="prev"><use href="#arrow"/></svg></button>
+            <span aria-live="polite"></span>
+            <button aria-label="Next figure"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+    </dialog>
 
         <!-- Experience section archived below. -->
         <template id="archived-experience">
@@ -237,153 +396,8 @@
         </section>
         </template>
 
-        <section class="section" id="publications">
-            <h2><span class="h-emoji" aria-hidden="true">📄</span>Publications</h2>
-            <div class="publication-grid">
-                <article class="publication-card">
-                    <div class="publication-teaser">
-                        <img class="teaser-still" loading="lazy"
-                             src="publications/GenDAG/GenDAG_teaser.png"
-                             alt="GenDAG teaser figure">
-                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
-                             src="publications/GenDAG/GenDAG_overview.png">
-                    </div>
-                    <div class="publication-content">
-                        <h3 class="publication-title">
-                            GenDAG: Rivaling Proprietary Image Generators with Open Models and Agentic Planning
-                        </h3>
-                        <p class="publication-venue">
-                            <span class="publication-badge preprint">Preprint</span>
-                            arXiv: 2611.36311, 2026
-                        </p>
-                        <p class="publication-authors">
-                            <b>Chenxu Bai</b>, Yixin Yang, Beier Xiao, Chengxuan Zhu, Chun Chen, Qibin Yang, Rang Li, Sinan Du, Taoyu Yang, Yuechen Zhang, Yuzhe Weng, Zhaojun Huang, Boxin Shi†, Shuhuai Ren†
-                        </p>
-                        <div class="publication-links">
-                            <a class="pill" href="https://a1henu.github.io/GenDAG/">Website</a>
-                            <a class="pill" href="https://arxiv.org/pdf/2611.36311">Paper</a>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="publication-card">
-                    <div class="publication-teaser">
-                        <img class="teaser-still" loading="lazy"
-                             src="publications/MiMo-V2.6/MiMo-V2.6_teaser.jpg"
-                             alt="MiMo-V2.6 release artwork with climbers ascending a mountain">
-                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
-                             src="publications/MiMo-V2.6/MiMo-V2.6_architecture.png">
-                    </div>
-                    <div class="publication-content">
-                        <h3 class="publication-title">
-                            MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement
-                        </h3>
-                        <p class="publication-venue">
-                            <span class="publication-badge report">Tech Report</span>
-                            <span class="publication-badge preprint">Preprint</span>
-                            arXiv: 2610.11959, 2026
-                        </p>
-                        <p class="publication-authors">
-                            LLM-Core Xiaomi
-                        </p>
-                        <div class="publication-links">
-                            <a class="pill" href="https://mimo.xiaomi.com/mimo-v2-6">Blog</a>
-                            <a class="pill" href="https://arxiv.org/pdf/2610.11959">Technical Report</a>
-                            <a class="pill" href="https://huggingface.co/collections/XiaomiMiMo/mimo-v26">Hugging Face</a>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="publication-card">
-                    <div class="publication-teaser">
-                        <img class="teaser-still" loading="lazy"
-                             src="publications/UniWorld-Design/UniWorld-Design_teaser.png"
-                             alt="UniWorld-Design teaser figure">
-                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
-                             src="publications/UniWorld-Design/UniWorld-Design_pipeline.png">
-                    </div>
-                    <div class="publication-content">
-                        <h3 class="publication-title">
-                            UniWorld-Design: From Pixel Generation to Layer-Native Design
-                        </h3>
-                        <p class="publication-venue">
-                            <span class="publication-badge report">Tech Report</span>
-                            <span class="publication-badge preprint">Preprint</span>
-                            arXiv: 2608.03971, 2026
-                        </p>
-                        <p class="publication-authors">
-                            UniWorld Team
-                        </p>
-                        <div class="publication-links">
-                            <a class="pill" href="https://rabbitvis.rabbitpre.com/blog">Blog</a>
-                            <a class="pill" href="https://arxiv.org/pdf/2608.03971">Technical Report</a>
-                            <a class="pill" href="https://mp.weixin.qq.com/s/XhVRP7vbo8G0U6tklcpYQg">机器之心</a>
-                            <a class="pill" href="https://mp.weixin.qq.com/s/VeNtvie4gpmiBtKGofqbrQ">量子位</a>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="publication-card">
-                    <div class="publication-teaser">
-                        <img class="teaser-still" loading="lazy"
-                             src="publications/AE2VID/AE2VID_teaser.png"
-                             alt="AE2VID teaser figure">
-                        <img class="teaser-hover" loading="lazy" aria-hidden="true" alt=""
-                             src="publications/AE2VID/AE2VID_pipeline.png">
-                    </div>
-                    <div class="publication-content">
-                        <h3 class="publication-title">
-                            AE2VID: Event-based Video Reconstruction via Aperture Modulation
-                        </h3>
-                        <p class="publication-venue">
-                            <span class="publication-badge">CVPR 2026</span>
-                            IEEE/CVF Conference on Computer Vision and Pattern Recognition
-                        </p>
-                        <p class="publication-authors">
-                            <b>Chenxu Bai</b>*, Boyu Li*, Peiqi Duan†, Xinyu Zhou, Hanyue Lou, Boxin Shi†
-                        </p>
-                        <div class="publication-links">
-                            <a class="pill" href="https://a1henu.github.io/AE2VID/">Website</a>
-                            <a class="pill" href="https://openaccess.thecvf.com/content/CVPR2026/papers/Bai_AE2VID_Event-based_Video_Reconstruction_via_Aperture_Modulation_CVPR_2026_paper.pdf">Paper</a>
-                            <a class="pill" href="https://github.com/a1henu/AE2VID">Code</a>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="section" id="contact">
-            <h2><span class="h-emoji" aria-hidden="true">📫</span>Contact</h2>
-            <p>
-                Feel free to reach out — I'm happy to chat about research, collaborations, or anything in between.
-            </p>
-            <ul class="contact-list">
-                <li>
-                    <span class="contact-label">Email</span>
-                    <a href="mailto:chenxu.bai@stu.pku.edu.cn">chenxu.bai@stu.pku.edu.cn</a>
-                </li>
-                <li>
-                    <span class="contact-label">GitHub</span>
-                    <a href="https://github.com/a1henu" target="_blank" rel="noopener">@a1henu</a>
-                </li>
-                <li>
-                    <span class="contact-label">Scholar</span>
-                    <a href="https://scholar.google.com/citations?user=SwqOhEIAAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener">Chenxu Bai</a>
-                </li>
-            </ul>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>&copy; 2026 Chenxu Bai</p>
-        <p id="last-update"></p>
-        <p><a href="#top">Back to top ↑</a></p>
-    </footer>
-
     <script src="scripts/theme.js"></script>
-    <script src="scripts/nav.js"></script>
+    <script src="scripts/homepage.js"></script>
     <script src="scripts/last-update.js"></script>
-
 </body>
 </html>
