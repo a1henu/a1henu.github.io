@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evolving a 34.9 KB Humanoid Tennis Controller Without Neural Networks | Chenxu Bai</title>
+    <meta name="description" content="How GPT 6.3 Astra evolved a 34,928-byte pure Python controller (standard NumPy >=1.24, zero neural networks, zero MoCap, 1.54 ms/step) for 29-DoF humanoid tennis and 59-rally Full-DR self-play via Heuristic Learning.">
+    <meta name="author" content="Chenxu Bai">
+
+    <link rel="icon" href="data:,">
+    <link rel="canonical" href="https://a1henu.github.io/blogs/humanoid-tennis-heuristic-learning/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Chenxu Bai">
+    <meta property="og:url" content="https://a1henu.github.io/blogs/humanoid-tennis-heuristic-learning/">
+    <meta property="og:title" content="Evolving a 34.9 KB Humanoid Tennis Controller Without Neural Networks">
+    <meta property="og:description" content="Using GPT 6.3 Astra and Heuristic Learning to evolve a 34,928-byte pure Python controller (1.54 ms/step, standard NumPy) for 29-DoF humanoid tennis and 59-rally Full-DR self-play.">
+    <meta property="og:image" content="https://a1henu.github.io/blogs/humanoid-tennis-heuristic-learning/media/evolution_perf_compression_curve.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Evolving a 34.9 KB Humanoid Tennis Controller Without Neural Networks">
+    <meta name="twitter:description" content="34,928 bytes of standard Python + NumPy. Zero neural networks, zero MoCap, 1.54 ms/step — full-body humanoid tennis & 59-rally Full-DR self-play via Heuristic Learning.">
+    <meta name="twitter:image" content="https://a1henu.github.io/blogs/humanoid-tennis-heuristic-learning/media/evolution_perf_compression_curve.png">
+
+    <link rel="stylesheet" href="../../css/homepage.css">
+    <link rel="stylesheet" href="../../css/blog.css">
+
+    <script>
+        (function () {
+            var stored;
+            try { stored = localStorage.getItem("theme"); } catch (e) {}
+            var dark = stored === "dark" || (!stored &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+
+            var p = new URLSearchParams(location.search).get("lang");
+            if (p !== "zh" && p !== "en") {
+                try { p = localStorage.getItem("blog_lang"); } catch (e) {}
+            }
+            if (p === "zh") {
+                document.documentElement.setAttribute("data-lang", "zh");
+                document.documentElement.setAttribute("lang", "zh-Hans");
+            }
+        })();
+    </script>
+</head>
+<body id="top">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+        <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    </svg>
+
+    <header class="topbar">
+        <div class="wrap bar">
+            <a class="brand" href="../../">Chenxu Bai</a>
+            <nav aria-label="Sections" id="sections">
+                <a href="../../#about">About</a>
+                <a href="../../#news">News</a>
+                <a href="../../#publications">Publications</a>
+                <a href="../../#education">Education</a>
+                <a href="../../#contact">Contact</a>
+                <a href="../" aria-current="page">Blogs</a>
+            </nav>
+            <button id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+                <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.8 13.4A9 9 0 0 1 10.6 3.2a9 9 0 1 0 10.2 10.2Z"/>
+                </svg>
+                <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                </svg>
+            </button>
+            <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sections">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg>
+                <svg class="close" aria-hidden="true"><use href="#close"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="main" class="article-wrap">
+        <div class="article-layout">
+            <!-- ==================== Sticky Side TOC ==================== -->
+            <aside class="toc-sidebar" aria-label="Table of contents">
+                <div class="toc-heading">
+                    <span class="lang-en">On This Page</span>
+                    <span class="lang-zh">文章目录</span>
+                </div>
+                <ol class="toc-list">
+                    <li><a href="#sec-overview" class="is-active"><span class="lang-en">Overview</span><span class="lang-zh">一句话看懂</span></a></li>
+                    <li><a href="#sec-rules"><span class="lang-en">01 · Benchmark &amp; Inputs</span><span class="lang-zh">01 · 规则与传感器输入</span></a></li>
+                    <li><a href="#sec-evolution"><span class="lang-en">02 · How Astra Learned</span><span class="lang-zh">02 · Astra 怎么练成的</span></a></li>
+                    <li><a href="#sec-architecture"><span class="lang-en">03 · Inside the 34.9 KB Code</span><span class="lang-zh">03 · 34.9 KB 里装了什么</span></a></li>
+                    <li><a href="#sec-evaluation"><span class="lang-en">04 · Blind Test &amp; Self-Play</span><span class="lang-zh">04 · 盲测与双机 59 拍</span></a></li>
+                    <li><a href="#code-explorer"><span class="lang-en">05 · Browse &amp; Download Code</span><span class="lang-zh">05 · 在线看源码与下载</span></a></li>
+                    <li><a href="#sec-takeaways"><span class="lang-en">06 · Takeaways</span><span class="lang-zh">06 · 几点真实体感</span></a></li>
+                </ol>
+            </aside>
+
+            <!-- ==================== Main Editorial Article ==================== -->
+            <article class="article-shell">
+                <!-- Editorial Hero -->
+                <header class="article-header">
+                    <div class="article-top-bar">
+                        <a class="back-crumb" href="../">
+                            <svg class="prev" aria-hidden="true" style="width:16px;height:16px"><use href="#arrow"/></svg>
+                            <span class="lang-en">All Blogs</span>
+                            <span class="lang-zh">返回全部博客</span>
+                        </a>
+
+                        <div class="article-controls">
+                            <a class="article-action-pill" href="#code-explorer">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+                                <span class="lang-en">Code · 34.9 KB</span>
+                                <span class="lang-zh">源码 · 34.9 KB</span>
+                            </a>
+                            <div class="lang-switch" role="group" aria-label="Article language">
+                                <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+                                <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h1 class="article-title">
+                        <span class="lang-en">Evolving a 34.9 KB Humanoid Tennis Controller Without Neural Networks</span>
+                        <span class="lang-zh">不用神经网络，进化出 34.9 KB 人形网球控制器</span>
+                    </h1>
+
+                    <div class="article-byline">
+                        <time datetime="2027-01-01">Jan 1, 2027</time>
+                        <span class="dot-sep">·</span>
+                        <span>Chenxu Bai</span>
+                        <span class="dot-sep">·</span>
+                        <span class="blog-tag">Heuristic Learning</span>
+                        <span class="blog-tag subtle">Zero-NN · Robotics</span>
+                    </div>
+
+                    <p class="article-subtitle">
+                        <span class="lang-en">
+                            Inspired by Jiayi Weng’s (<a href="https://x.com/Trinkle23897" target="_blank" rel="noopener">@Trinkle23897</a>)
+                            <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener">Heuristic Learning</a>:
+                            we let GPT 6.3 Astra write, test, and refine pure Python code in MuJoCo simulation until a 29-DoF humanoid could sprint, swing, and rally up to 59 shots in randomized 1v1 self-play — with zero neural networks and zero motion capture.
+                        </span>
+                        <span class="lang-zh">
+                            灵感来自 Jiayi Weng（<a href="https://x.com/Trinkle23897" target="_blank" rel="noopener">@Trinkle23897</a>）的
+                            <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener">Heuristic Learning</a>：
+                            不训神经网络、不喂人类动捕，我们让 GPT 6.3 Astra 自己在 MuJoCo 物理仿真里写代码、跑盲测、改公式，最终磨出一份仅 34.9 KB 的纯 Python 策略，让 29 自由度人形机器人满场跑动打网球，还能两台机器顶着全量随机化隔网对拉 59 拍。
+                        </span>
+                    </p>
+
+                    <!-- Borderless Keynote Metric Ribbon -->
+                    <div class="metric-ribbon">
+                        <div class="metric-item">
+                            <div class="metric-val accent">34,928 B</div>
+                            <div class="metric-label"><span class="lang-en">Pure Python · 34.9 KB</span><span class="lang-zh">纯 Python · 34.9 KB</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-val">0</div>
+                            <div class="metric-label"><span class="lang-en">Neural Nets &amp; MoCap</span><span class="lang-zh">神经网络与动捕</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-val">62.5%</div>
+                            <div class="metric-label"><span class="lang-en">Blind i.i.d. Return (800 balls)</span><span class="lang-zh">纯随机盲测 (全 800 球)</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-val">59</div>
+                            <div class="metric-label"><span class="lang-en">Full-DR 1v1 Rallies</span><span class="lang-zh">全随机化双机最高连拍</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-val">1.54 ms</div>
+                            <div class="metric-label"><span class="lang-en">CPU Step @ 50 Hz</span><span class="lang-zh">单步 CPU 推理耗时</span></div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Hero Film (the ONLY video on the page) -->
+                <section class="hero-video-stage col-wide" aria-label="Overview film">
+                    <div class="media-frame">
+                        <video controls playsinline preload="metadata" poster="media/promo_poster.jpg">
+                            <source src="media/promo_v3_web.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <p class="media-caption">
+                        <span class="lang-en"><strong>49-second overview film:</strong> Single-player returns, 0.5× slow-motion kinematics with the complete wrapped 34,928 B source code, performance vs. compression curve, and Full-DR cross-court dual-humanoid self-play.</span>
+                        <span class="lang-zh"><strong>49 秒全景演示：</strong>单机纯随机回球、0.5× 慢镜挥拍与完整换行 34,928 B 源码滚动、性能 × 压缩演进曲线，以及双机全随机化跨场对打实录。</span>
+                    </p>
+                </section>
+
+                <!-- ==================== Overview ==================== -->
+                <section class="article-section" id="sec-overview">
+                    <div class="col-prose">
+                        <span class="section-kicker">Overview</span>
+                        <h2>
+                            <span class="lang-en">Can Pure Code Really Play Humanoid Tennis?</span>
+                            <span class="lang-zh">只写纯代码，真能让双足人形机器人打网球吗？</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                Playing tennis on two legs is brutally unforgiving. You have to read a fast-moving ball in a fraction of a second, sprint sideways, brake without falling over, twist your waist, and meet the ball inside a tiny millisecond window. Normally, people tackle this with hours of human motion capture and large GPU reinforcement learning runs.
+                            </p>
+                            <p class="lang-en">
+                                We tried the exact opposite in MuJoCo simulation: <strong>no neural networks, no gradient updates, and no human demonstrations</strong>. We handed <strong>GPT 6.3 Astra</strong> a strict physics simulator, noisy <code>20 ms</code>-delayed sensors, and a closed-loop workflow — write standard Python + NumPy code, test it across randomized matches, inspect where it missed, and improve it iteration after iteration.
+                            </p>
+                            <p class="lang-en">
+                                First letting Astra solve the full physics freely and then compressing the finished controller onto standard public NumPy (<code>&gt;= 1.24</code>) produced a single <strong>34,928-byte</strong> Python file. It runs in <strong>1.54 ms per step</strong> on CPU, returns <strong>62.5%</strong> of 800 unseen pure random serves (with <strong>70.8%</strong> on all-backhand stress; its 34.9 KB precision sibling hits <strong>63.5%</strong> with <code>0.56 m</code> landing error), and sustains up to <strong>59 verified rallies</strong> when two randomized humanoids aim at wide cross-court targets against each other.
+                            </p>
+
+                            <p class="lang-zh">
+                                让双足人形机器人打网球，难度比单纯走路高了好几个量级：半秒内得看清来球落点，横向冲刺跑到位，急停还不许摔跤，同时扭腰甩臂在几十毫秒的窗口里把球打进对面目标区。以往遇到这种高动态任务，几乎默认要录一堆人类动捕数据，再拿多卡 GPU 跑强化学习去训神经网络。
+                            </p>
+                            <p class="lang-zh">
+                                这次我们在 MuJoCo 物理仿真里反着来：<strong>不用神经网络、不算梯度、也不喂任何人类示范动作</strong>。我们把物理仿真器和带噪声、<code>20 ms</code> 延迟的传感器接口交给 <strong>GPT 6.3 Astra</strong>，只给它一个闭环任务——自己写标准 Python + NumPy 代码、跑随机盲测、看怎么丢的分，一轮轮改到会打为止。
+                            </p>
+                            <p class="lang-zh">
+                                先放开字数让它把物理吃透，再专门做一轮无损瘦身，最后得到一份仅 <strong>34,928 字节</strong>的标准 Python 文件：普通 CPU 单步只要 <strong>1.54 毫秒</strong>，100 局纯随机发球盲测按全 800 球严格计算回球率达到 <strong>62.5%</strong>（全反手压力测试 <strong>70.8%</strong>；同体积精准版达 <strong>63.5%</strong>、误差 <code>0.56 m</code>），两台机器各自顶着全量物理随机化追着大角靶点互打，最高能连拉 <strong>59 拍</strong>（打满 80 秒上限）。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Wide 2-up photorealistic GIF showcase -->
+                    <div class="col-wide video-grid-2">
+                        <div class="video-tile">
+                            <div class="media-frame">
+                                <div class="video-float-pill">
+                                    <span class="accent-dot"></span>
+                                    <span class="lang-en">Blind Random Serves · DE 0.37 m</span>
+                                    <span class="lang-zh">纯随机盲测 · 落点误差 0.37 m</span>
+                                </div>
+                                <img src="media/single_behind.gif" loading="lazy" alt="Single-player humanoid tennis blind random returns animated GIF">
+                            </div>
+                            <p class="media-caption">
+                                <span class="lang-en">Sprinting laterally across 2.5 m, braking into split-step, and placing unseen random forehands &amp; backhands cleanly inside the target zone (seed #4000, 7/8 = 87.5%, 0.37 m DE).</span>
+                                <span class="lang-zh">横向冲刺覆盖 2.5 米、急停垫步，把完全未见的随机正反手发球精准打进对面目标区（种子 #4000，7/8 = 87.5%，误差 0.37 m）。</span>
+                            </p>
+                        </div>
+                        <div class="video-tile">
+                            <div class="media-frame">
+                                <div class="video-float-pill">
+                                    <span class="accent-dot"></span>
+                                    <span class="lang-en">0.5× Slow Motion · Torso Whip</span>
+                                    <span class="lang-zh">0.5× 慢镜 · 扭腰甩鞭与左手反摆</span>
+                                </div>
+                                <img src="media/single_closeup_slowmo.gif" loading="lazy" alt="0.5x slow motion humanoid tennis torso whip and left-arm counter-swing GIF">
+                            </div>
+                            <p class="media-caption">
+                                <span class="lang-en">Watch the free left arm swing back during both forehand and backhand strikes — nobody hand-animated that; it falls straight out of balancing whole-body yaw spin.</span>
+                                <span class="lang-zh">留意正反手挥拍瞬间空闲左手的自然反摆——不是手写动画，而是全身力学方程为了抵消身体旋转自动算出来的。</span>
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 1: Rules & Obs ==================== -->
+                <section class="article-section" id="sec-rules">
+                    <div class="col-prose">
+                        <span class="section-kicker">01 · Benchmark &amp; Inputs</span>
+                        <h2>
+                            <span class="lang-en">How the Benchmark &amp; Sensor Interface Are Set Up</span>
+                            <span class="lang-zh">这套仿真评测怎么设计，保证靠真本事打球？</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                To make sure the controller wins through real dynamics and footwork rather than memorizing fixed patterns, we enforce four clean rules from the start:
+                            </p>
+                            <p class="lang-zh">
+                                为了确保代码是真正靠动力学和跑动赢下每一球，而不是死背固定发球套路，整套评测从一开始就定死了四条规矩：
+                            </p>
+                        </div>
+                        <ul class="clean-list">
+                            <li>
+                                <span class="lang-en"><strong>Plain Python + standard public NumPy (&gt;= 1.24) only:</strong> An automated AST and runtime firewall blocks every ML library (<code>torch</code>, <code>jax</code>, <code>onnx</code>, <code>sklearn</code>), <code>eval</code>/<code>exec</code>/<code>base64</code>/<code>zlib</code>, file I/O, and non-portable NumPy 2.2+ private APIs. Every released file is verified directly on <code>numpy 1.26.4</code>.</span>
+                                <span class="lang-zh"><strong>只许写白纸黑字的 Python + 标准 NumPy（&gt;= 1.24）：</strong>自动防火墙封死一切深度学习库、<code>eval</code>/<code>exec</code>/<code>base64</code>/<code>zlib</code>、文件读写以及非公开 NumPy 内部接口，三份开源代码全部在 <code>numpy 1.26.4</code> 下实跑验签。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>Pure i.i.d. serves, random tempo &amp; stress tests:</strong> Every single-player match fires 8 independent random shots across all four court zones (forehand/backhand × forecourt/backcourt) at randomized intervals <code>U(1.85, 2.45) s</code>. On top of 100 blind matches, we also run two dedicated stress suites: <strong>All-Backhand</strong> (24 episodes) and <strong>Fast-Interval <code>U(1.6, 1.8) s</code></strong> (24 episodes).</span>
+                                <span class="lang-zh"><strong>纯独立随机发球 + 随机节奏 + 专项压测：</strong>单机每局 8 球全部按独立同分布（i.i.d.）随机落四区，发球间隔在 <code>1.85–2.45 s</code> 随机变化。除了 100 局盲测，还额外单测 <strong>24 局全反手</strong>与 <strong>24 局 <code>1.6–1.8 s</code> 快节奏发球</strong>，确保策略绝不依赖顺序猜测或固定节拍。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>Full dynamics randomization &amp; wide-target 1v1 self-play:</strong> Every episode scrambles body mass (<code>±25%</code>), racket center of mass (<code>±10 cm</code>), motor <code>Kp/Kd</code> (<code>±15%</code>), air drag, and floor bounce; shots must bounce once before contact (volleys and body hits score zero). In 1v1 self-play, <strong>both humanoids get independent full dynamics randomization</strong> and must land each return inside a randomized wide cross-court target (<code>x ∈ [2.2, 4.6]</code>, <code>|y| ∈ [0.65, 2.00]</code>, radius <code>R = 1.5 m</code>) — rallies are credited only after a verified in-bounds on-target bounce.</span>
+                                <span class="lang-zh"><strong>全量物理随机化 + 双机宽幅大角对打：</strong>每局随机打乱机器人全身重量（<code>±25%</code>）、球拍重心（<code>±10 cm</code>）、电机软硬（<code>±15%</code>）、空气阻力与地面弹性；必须本方弹地一次后再击球，凌空截击和球砸身体均记 0 分。双机 1v1 自博弈中，<strong>两台机器各自独立随机化物理参数</strong>，每拍都随机指定对面半场的宽幅大角靶点（<code>x ∈ [2.2, 4.6]</code>、<code>|y| ∈ [0.65, 2.00]</code>，有效半径 <code>R = 1.5 m</code>），只有球真实落地界内并命中靶圈才计一拍。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>Noisy, delayed sensor observations only:</strong> No ground-truth ball velocity, no spin, no future bounce point, no forehand/backhand label, no bounce flag, and no hidden physics parameters.</span>
+                                <span class="lang-zh"><strong>只给含噪延迟的传感器输入：</strong>不给真值球速、不给球旋转、不给未来弹地点、不给正反手提示、不给是否已弹地标志，也不暴露每局随机打乱后的真实质量与电机增益。</span>
+                            </li>
+                        </ul>
+
+                        <div class="callout">
+                            <p class="lang-en">
+                                <strong>Simulation scope note:</strong> All experiments run purely in <strong>MuJoCo simulation</strong> (not deployed on real hardware), built around the open-source Unitree G1 + 3D-printed racket MJCF model from <code>GalaxyGeneralRobotics/LATENT</code>. Because single-player uses a single ball, when a new random serve launches while a previous legal return is still flying over the net, the environment integrates that ball’s quadratic-drag flight analytically to touchdown using the exact same <code>0.9435 m</code> (<code>NET_HEIGHT + BALL_RADIUS</code>) clearance threshold as live stepping.
+                            </p>
+                            <p class="lang-zh">
+                                <strong>仿真口径说明：</strong>本实验全部在 <strong>MuJoCo 纯仿真环境</strong>中完成（未上真机），基于 <code>GalaxyGeneralRobotics/LATENT</code> 开源的 Unitree G1 + 球拍模型搭建。单机场景只有一颗物理网球，当下一记随机发球触发时，如果上一记合法过网回球仍在空中飞行，环境会用与主仿真完全一致的过网高度阈值（<code>NET_HEIGHT + BALL_RADIUS = 0.9435 m</code>）按二次空气阻力把球积分到落地再计分，避免在飞好球被瞬间清掉。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-wide table-wrap">
+                        <table class="data-table obs-table">
+                            <thead>
+                                <tr>
+                                    <th><span class="lang-en">Field (Dim)</span><span class="lang-zh">观测字段（维度）</span></th>
+                                    <th><span class="lang-en">What It Means (Simulated Sensor Source)</span><span class="lang-zh">人话解释与传感器来源</span></th>
+                                    <th><span class="lang-en">Noise / Latency</span><span class="lang-zh">噪声与延迟</span></th>
+                                    <th><span class="lang-en">Used</span><span class="lang-zh">使用</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="table-group-row">
+                                    <td colspan="4"><span class="lang-en">Onboard Proprioception (Simulated Unitree G1 IMU &amp; Motor Encoders)</span><span class="lang-zh">机载本体感知（仿真 Unitree G1 IMU 与电机编码器）</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>ang_vel</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">How fast the torso is tilting or spinning, from the onboard IMU gyro.</span><span class="lang-zh">身体正在朝哪个方向歪或转得多快，来自机载 IMU 陀螺仪。</span></td>
+                                    <td class="num">±0.05 rad/s</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>joint_pos</code> <span class="dim">(29)</span></td>
+                                    <td><span class="lang-en">Current angle of each of the 29 joints (legs, waist, arms) from motor encoders.</span><span class="lang-zh">全身 29 个关节（双腿、腰、双臂）当前弯了多少度，来自电机编码器。</span></td>
+                                    <td class="num">±0.01 rad</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>joint_vel</code> <span class="dim">(29)</span></td>
+                                    <td><span class="lang-en">How fast each of the 29 joints is currently moving.</span><span class="lang-zh">这 29 个关节当前各自转得有多快。</span></td>
+                                    <td class="num">±0.10 rad/s</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>last_action</code> <span class="dim">(29)</span></td>
+                                    <td><span class="lang-en">Target joint angles commanded 20 ms ago (helps gauge motor lag).</span><span class="lang-zh">20 毫秒前自己刚发出去的 29 维目标角度（帮策略感受电机跟得紧不紧）。</span></td>
+                                    <td class="num">exact</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>projected_gravity</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">Which way “down” points in the torso frame, estimated by the IMU.</span><span class="lang-zh">在机器人自己看来「垂直向下」朝哪边，来自 IMU 姿态解算。</span></td>
+                                    <td class="num">±0.02</td>
+                                    <td class="status-no" title="Unused">—</td>
+                                </tr>
+
+                                <tr class="table-group-row">
+                                    <td colspan="4"><span class="lang-en">External Optical MoCap (Simulated Indoor Court Cameras)</span><span class="lang-zh">外部光学动捕（仿真室内球场动捕定位）</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>root_pos</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">Where the robot’s pelvis is on the 12 m × 6.4 m court.</span><span class="lang-zh">机器人当前站在球场里的什么 3D 位置。</span></td>
+                                    <td class="num">±1.0 cm · 20 ms lag</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>root_quat</code> <span class="dim">(4)</span></td>
+                                    <td><span class="lang-en">Which way the robot’s pelvis is facing and tilted in world coordinates.</span><span class="lang-zh">机器人骨盆在球场坐标系下的朝向与倾角（四元数）。</span></td>
+                                    <td class="num">±0.015 rad · 20 ms lag</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ball_pos</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">3D coordinates of the tennis ball; randomly freezes for a frame 3% of the time.</span><span class="lang-zh">网球此刻的 3D 坐标；有 3% 概率掉帧（画面卡在上一帧位置）。</span></td>
+                                    <td class="num">±1.5 cm · 20 ms · 3% drop</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>root_lin_vel_est</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">Rough pelvis velocity computed by subtracting the last 4 noisy MoCap frames.</span><span class="lang-zh">用最近 4 帧含噪位置粗略相减算出的骨盆速度。</span></td>
+                                    <td class="num">4-frame diff</td>
+                                    <td class="status-no" title="Unused">—</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ball_vel_est</code> <span class="dim">(3)</span></td>
+                                    <td><span class="lang-en">Rough ball velocity computed by subtracting the last 4 noisy MoCap frames.</span><span class="lang-zh">用最近 4 帧含噪球位粗略相减算出的球速。</span></td>
+                                    <td class="num">4-frame diff</td>
+                                    <td class="status-no" title="Unused">—</td>
+                                </tr>
+
+                                <tr class="table-group-row">
+                                    <td colspan="4"><span class="lang-en">Task Command &amp; Public Factory Specs</span><span class="lang-zh">任务目标与公开出厂规格</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>return_target_xy</code> <span class="dim">(2)</span></td>
+                                    <td><span class="lang-en">Randomized target on the opponent’s half — strictly enforced in both single-player and 1v1 self-play (<code>R = 1.5 m</code>).</span><span class="lang-zh">对面半场的随机落点靶心——单机与双机自博弈<strong>全部强制考核</strong>（双机有效半径 <code>1.5 m</code>）。</span></td>
+                                    <td class="num">command</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>time</code> <span class="dim">(1)</span></td>
+                                    <td><span class="lang-en">Simple elapsed clock (same as counting 50 Hz ticks: <code>step × 0.02 s</code>).</span><span class="lang-zh">经过了多少秒（等价于 50 Hz 计数 <code>step × 0.02 s</code>）。</span></td>
+                                    <td class="num">50 Hz tick</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                                <tr>
+                                    <td><code>task_info</code> <span class="dim">(static)</span></td>
+                                    <td><span class="lang-en">Public factory specs given once at startup: joint limits, default pose, nominal PD gains, and racket offset. Real randomized mass/gains stay hidden.</span><span class="lang-zh">开机给一次的公开出厂说明书：关节限位、默认站姿、标称 PD 增益和球拍安装偏置（每局随机打乱后的真实重量和增益完全保密）。</span></td>
+                                    <td class="num">static only</td>
+                                    <td class="status-yes">✓</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="media-caption">
+                            <span class="lang-en"><strong>Fun detail:</strong> Our 34.9 KB policy doesn’t even touch the 3 helper fields marked <code>—</code>. It gets cleaner estimates by fusing <code>root_quat</code> + <code>ang_vel</code> itself and fitting raw <code>ball_pos</code> directly to a quadratic air-drag curve.</span>
+                            <span class="lang-zh"><strong>一个小细节：</strong>标 <code>—</code> 的三个现成字段，34.9 KB 策略嫌它们噪声太大直接没用——它自己融合姿态与角速度，并拿原始球位直接拟合空气阻力曲线，比 4 帧相减准得多。</span>
+                        </p>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 2: How Astra Worked ==================== -->
+                <section class="article-section" id="sec-evolution">
+                    <div class="col-prose">
+                        <span class="section-kicker">02 · How Astra Learned</span>
+                        <h2>
+                            <span class="lang-en">How GPT 6.3 Astra Actually Learned Tennis</span>
+                            <span class="lang-zh">GPT 6.3 Astra 是怎么一步步「练成」打网球的？</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                This wasn’t a lucky one-shot prompt. Heuristic Learning looks much closer to watching a tireless robotics engineer work through the night: run a batch of randomized matches, read the exact breakdown of what went wrong, form a physical hypothesis, edit <code>policy.py</code>, and test again.
+                            </p>
+                            <p class="lang-en">
+                                One recipe made all the difference: <strong>don’t cap code length at the start</strong>. If you squeeze lines from day one, the model never has room to build deep control mechanics like online weight estimation or whole-body balance. Let it build the strongest controller freely first — then hand the finished master to a compression stage. All five milestones below are evaluated on the exact same benchmark.
+                            </p>
+                            <p class="lang-zh">
+                                这份代码<strong>根本不是靠一条神级 Prompt 一把写出来的</strong>。Heuristic Learning 跑起来特别像一位不知疲倦的机器人工程师在熬夜调机：先跑几十局随机盲测与双机对打，盯着失误账单看「到底是跑慢了、打偏靶了还是急停摔倒了」，想出物理对策、改代码、再复测。
+                            </p>
+                            <p class="lang-zh">
+                                整个过程中最管用的经验只有一句：<strong>前期千万别限制代码长度</strong>。一开始就逼模型写短代码，它连最基本的全身平衡和在线辨识都施展不开；先放开手脚把物理做透，再专门做一轮代数融合无损瘦身，反而能同时把体积缩掉 3.6 倍、速度提快 3.1 倍。下面五轮演进都在完全同一套严格基准上测出：
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Figure 1: HL Loop -->
+                    <figure class="col-wide media-stage">
+                        <div id="fig-hl-loop"></div>
+                        <figcaption class="media-caption">
+                            <span class="lang-en"><strong>Figure 1 — The Heuristic Learning loop:</strong> Click any of the 5 steps or the two stages above to see how Astra diagnoses physics failures and iterates from scratch.</span>
+                            <span class="lang-zh"><strong>图 1 · Heuristic Learning 自主闭环：</strong>点击上方任意一步或阶段卡片，直接看 Astra 怎么从报错日志里找物理根因、一步步改出成片效果。</span>
+                        </figcaption>
+                    </figure>
+
+                    <!-- Interactive Figure 2: Evolution Curve -->
+                    <figure class="col-wide media-stage">
+                        <div id="fig-evolution"></div>
+                        <figcaption class="media-caption">
+                            <span class="lang-en"><strong>Figure 2 — Performance climbs, then code drops 3.6×:</strong> Hover or click any milestone to compare blind return rate, bytes, CPU speed, and Full-DR 1v1 rallies.</span>
+                            <span class="lang-zh"><strong>图 2 · 性能一路涨、代码体积反缩 3.6 倍：</strong>悬停或点击任意轮次，右上角可切换对比字节数、单步耗时和双机全随机化连拍数。</span>
+                        </figcaption>
+                    </figure>
+
+                    <!-- Plain-language 5-step story timeline -->
+                    <div class="col-prose iter-timeline">
+                        <div class="iter-row">
+                            <div>
+                                <div class="iter-num">Iteration 01</div>
+                                <div class="iter-stat">21.8% SR</div>
+                                <div class="iter-sub">47.8 KB · 3 rallies</div>
+                            </div>
+                            <div class="iter-body">
+                                <h3><span class="lang-en">First Steps — Learn to Stand, Watch the Ball, and Swing</span><span class="lang-zh">先学会站稳、看清球、把拍子挥出去</span></h3>
+                                <p class="lang-en">Astra built a clean starting point from scratch: compute where the racket is, filter noisy ball positions, stay upright, and swing. Shots landing nearby went back cleanly, but slow walking couldn’t chase wide corners (All-Backhand only 3.1%).</p>
+                                <p class="lang-zh">Astra 先从零把骨架搭起来：算清球拍在哪、过滤球位噪声、稳稳站住并挥拍。落在身边的球已经能打回去，但迈步太慢，大角度来球根本追不上（全反手压力仅 3.1%）。</p>
+                            </div>
+                        </div>
+
+                        <div class="iter-row">
+                            <div>
+                                <div class="iter-num">Iteration 02</div>
+                                <div class="iter-stat">37.8% SR</div>
+                                <div class="iter-sub">76.3 KB · 2 rallies</div>
+                            </div>
+                            <div class="iter-body">
+                                <h3><span class="lang-en">Learn to Truly Run — Off-the-Ground Steps &amp; Waist Whip</span><span class="lang-zh">真正跑起来：双脚离地冲刺 + 扭腰甩臂</span></h3>
+                                <p class="lang-en">To reach corner balls, Astra replaced slow walking with brief off-the-ground running steps and coupled the 3-DoF waist with the 7-DoF right arm like a real forehand. Blind returns nearly doubled — until hard stops started tipping whenever random body weight changed.</p>
+                                <p class="lang-zh">为了救边角球，Astra 放弃慢走，改成了双脚短暂离地的真·小跑冲刺，同时让腰和右臂一起拧转甩鞭。纯随机回球率近乎翻倍，但跑快了之后，只要这局机器人随机变重或变轻，急停就容易摔倒。</p>
+                            </div>
+                        </div>
+
+                        <div class="iter-row">
+                            <div>
+                                <div class="iter-num">Iteration 03</div>
+                                <div class="iter-stat">49.8% SR</div>
+                                <div class="iter-sub">109.7 KB · 4 rallies</div>
+                            </div>
+                            <div class="iter-body">
+                                <h3><span class="lang-en">The Physics Breakthrough — Feel Your Own Weight in 2 Seconds</span><span class="lang-zh">物理拐点：开机两秒自己「掂量」出体重和拍重</span></h3>
+                                <p class="lang-en">Instead of fragile fixed gains, Astra wrote an online physical estimator: during the first two seconds of every match, the robot compares motor effort against real joint motion to estimate 94 hidden mass, racket CoM, and motor stiffness parameters on the fly. Survival jumped to 94% and blind returns reached ~50%, while long cross-court 1v1 rallies still stalled around 4 shots.</p>
+                                <p class="lang-zh">面对每局都不一样的机身重量和电机软硬，Astra 让机器人开机前两秒边走边「感受自己有多重」——对比电机发力和关节真实运动，在线反推出 94 个隐藏物理参数。机器稳健度跳上 94%、纯随机盲测逼近 50%，不过双机大角连拉还卡在 4 拍。</p>
+                            </div>
+                        </div>
+
+                        <div class="iter-row">
+                            <div>
+                                <div class="iter-num">Iteration 04</div>
+                                <div class="iter-stat">63.7% SR</div>
+                                <div class="iter-sub">125.3 KB · 59 rallies</div>
+                            </div>
+                            <div class="iter-body">
+                                <h3><span class="lang-en">Full-Court Master — Left-Arm Balance &amp; Last-50 ms Fine Tuning</span><span class="lang-zh">放开写冲顶：左手自然反摆 + 触球前 50 毫秒微调</span></h3>
+                                <p class="lang-en">Unconstrained evolution produced a 2,112-line readable master with two game-changing touches: balancing whole-body yaw spin (so the free left arm naturally counter-swings against every hard stroke) and nudging the 7 right-arm motors in the final 50 ms before impact to cancel body recoil. Blind returns hit 63.7% (<code>0.58 m</code> error), All-Backhand reached 67.2%, and Full-DR cross-court 1v1 self-play hit the full 80-second match cap (59 rallies).</p>
+                                <p class="lang-zh">不限字数演化出 2,112 行可读母版后，冒出了两个特别像真人的物理细节：一是显式稳住身体旋转，让左手在挥拍时自然往后甩；二是撞球前最后 50 毫秒微调右臂 7 轴，抵消撞击瞬间的身体后坐偏差。纯随机回球率冲到 63.7%（误差 <code>0.58 m</code>）、全反手 67.2%，双机全随机化跨场对打直接打满 80 秒上限（59 拍）。</p>
+                            </div>
+                        </div>
+
+                        <div class="iter-row highlight">
+                            <div>
+                                <div class="iter-num">Iteration 05 · Champion</div>
+                                <div class="iter-stat">62.5% SR</div>
+                                <div class="iter-sub">34.9 KB · 1.54 ms</div>
+                            </div>
+                            <div class="iter-body">
+                                <h3><span class="lang-en">Zero-Loss Slim-Down — 3.6× Smaller and 3.1× Faster</span><span class="lang-zh">无损瘦身：代码缩 3.6 倍，跑起来反倒快了 3.1 倍</span></h3>
+                                <p class="lang-en">Finally, Astra compressed the 125.3 KB master using only standard public NumPy (&gt;= 1.24) — fusing joint loops into compact batch matrix products and cutting slow <code>einsum</code> overhead. File size dropped <strong>3.6×</strong> to <strong>34,928 B</strong>, CPU speed jumped <strong>3.1×</strong> to <strong>1.54 ms/step</strong>, physics integrity rose to <strong>98%</strong>, All-Backhand climbed to <strong>70.8%</strong>, and Full-DR self-play mean rallies beat its uncompressed parent (<strong>17.5</strong> vs. 16.0, max <strong>59</strong>).</p>
+                                <p class="lang-zh">最后把 125.3 KB 母版交给专门的压缩阶段（全程严守标准公开 NumPy <code>&gt;= 1.24</code>）。Astra 把逐关节循环融合成紧凑批量矩阵乘、砍掉慢速运算，体积缩小 <strong>3.6 倍</strong>到 <strong>34,928 B</strong>，单步耗时反从 4.84 ms 降到 <strong>1.54 ms</strong>（提速 <strong>3.1 倍</strong>），物理完好率升至 <strong>98%</strong>，全反手冲到 <strong>70.8%</strong>，双机自博弈均拍还反超了未压缩母版（<strong>17.5</strong> vs 16.0，最高 <strong>59 拍</strong>）。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 3: Inside the 34.9 KB Stack ==================== -->
+                <section class="article-section" id="sec-architecture">
+                    <div class="col-prose">
+                        <span class="section-kicker">03 · Inside the 34.9 KB Code</span>
+                        <h2>
+                            <span class="lang-en">What Actually Lives Inside Those 34,928 Bytes</span>
+                            <span class="lang-zh">这 34,928 字节里，到底装着一套什么大脑？</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                Even though the final file is smaller than a smartphone thumbnail, there are zero lookup tables or black-box tricks inside — even the compact file keeps clean class structure (<code>Ball</code>, <code>Arm</code>, <code>Walk</code>, <code>Fit</code>, <code>Policy</code>). Every 20 milliseconds, it runs a transparent six-step classical robotics stack:
+                            </p>
+                            <p class="lang-zh">
+                                别看最终文件比一张手机缩略图还小，里面没有任何取巧的查表或黑盒——哪怕在 34.9 KB 紧凑版里都保留了清晰的类结构（<code>Ball</code>、<code>Arm</code>、<code>Walk</code>、<code>Fit</code>、<code>Policy</code>），每 20 毫秒跑完一遍 6 步经典物理决策链：
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Figure 3: 6-Stage Control Stack -->
+                    <figure class="col-wide media-stage">
+                        <div id="fig-architecture"></div>
+                        <figcaption class="media-caption">
+                            <span class="lang-en"><strong>Figure 3 — Interactive 6-stage control stack:</strong> Click any block to see what it computes and which class/function implements it in the open-source code.</span>
+                            <span class="lang-zh"><strong>图 3 · 交互式六层控制栈：</strong>点击图里任意一个模块，马上看到它干了什么、以及在开源源码里的对应函数位置。</span>
+                        </figcaption>
+                    </figure>
+
+                    <div class="col-prose">
+                        <ul class="clean-list">
+                            <li>
+                                <span class="lang-en"><strong>1. Predict where the ball is really going:</strong> From noisy, delayed ball positions, the controller fits quadratic air drag and floor bounce online, then works backward to find the exact racket angle and swing speed needed to hit the target across the net.</span>
+                                <span class="lang-zh"><strong>1. 算准球会飞到哪：</strong>拿含噪延迟的历史球位，顺手把二次空气阻力和地面弹跳软硬都算出来，再反推出「要想把球打过网落进目标靶心，拍面该朝哪、挥多快」。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>2. Pick the sweetest moment to hit:</strong> You can’t chase a fixed timestamp while sprinting. It scans candidate post-bounce contact times against how fast the robot can move, chooses forehand vs. backhand, and brakes back to neutral ready stance right after impact.</span>
+                                <span class="lang-zh"><strong>2. 挑一个最舒服的击球时机：</strong>边跑边打不能死追固定时刻。策略会对比「自己最快能跑到哪」和「球会落到哪」，挑出最顺手的击球瞬间并决定用正手还是反手，打完立刻刹车回中。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>3. Whip the waist and right arm together:</strong> Plans the 3 waist joints and 7 right-arm joints as one 10-joint chain — naturally producing a hip-turn, torso-coil, wrist-snap stroke with a smooth follow-through.</span>
+                                <span class="lang-zh"><strong>3. 用腰带手，而不是光挥胳膊：</strong>把 3 个腰部关节和 7 个右臂关节当成一条 10 轴发力链统一求解，自然打出「转胯—扭腰—甩腕」的鞭打动作，击球后还会顺势随挥卸力。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>4. Run off the ground and stop on a dime:</strong> Short off-the-ground running steps let the robot sprint sideways for wide shots, while a multi-step Capture Point planner looks ahead so it arrives on time and still brakes safely.</span>
+                                <span class="lang-zh"><strong>4. 离地小跑与急停变向：</strong>步态里加入短暂腾空相追救大角来球；多步捕获点落脚规划会提前看后面几步，确保跑到位接球的同时还能刹得住车、不往前扑倒。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>5. Balance all 29 joints simultaneously:</strong> Every 20 ms, a hand-coded whole-body inverse-dynamics QP coordinates foot friction cones, motor torque limits, and torso spin — automatically swinging the free left arm backward to cancel the right arm’s kickback.</span>
+                                <span class="lang-zh"><strong>5. 全身 29 个关节协同发力：</strong>手写多刚体动力学 QP 每帧统筹脚底摩擦锥、电机力矩上限和身体平衡——正是它自动把空闲的左手往后甩，像真人一样稳住重心。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>6. Adapt in 2 seconds + fine-tune the last 50 ms:</strong> An online observer identifies 94 hidden body weight, racket CoM, and motor stiffness parameters right after kickoff; then, in the final 50 ms before impact, a fast local servo nudges the 7 arm joints to cancel torso recoil.</span>
+                                <span class="lang-zh"><strong>6. 开机两秒认清体重 + 临门 50 毫秒微修拍面：</strong>在线辨识器两秒摸清这局随机化后的 94 维真实配重和电机软硬；撞球前最后 50 毫秒，局部伺服再微调右臂 7 轴，抵消撞击瞬间的身体后坐偏差。</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 4: Benchmark & Self-Play ==================== -->
+                <section class="article-section" id="sec-evaluation">
+                    <div class="col-prose">
+                        <span class="section-kicker">04 · Blind Test &amp; Self-Play</span>
+                        <h2>
+                            <span class="lang-en">Blind Evaluation, Stress Suites &amp; Full-DR Self-Play</span>
+                            <span class="lang-zh">盲测成绩、专项压测，以及双机全随机化 59 拍</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                Every released policy is evaluated across four completely unseen blind suites: <strong>100 pure random single-player episodes</strong> (800 planned balls, full denominator), <strong>24 All-Backhand episodes</strong> (192 balls), <strong>24 Fast-Interval episodes</strong> (<code>U(1.6, 1.8) s</code>), and <strong>50 Full-DR 1v1 self-play matches</strong> (<code>80 s</code> cap, randomized wide cross-court targets with <code>R = 1.5 m</code>, rallies counted only on verified on-target landings).
+                            </p>
+                            <p class="lang-zh">
+                                三份开源策略全部在四套完全未见的盲测套件上验证：<strong>100 局纯独立随机单机盲测</strong>（按全 800 计划球严格算分母）、<strong>24 局全反手专项压测</strong>（192 球）、<strong>24 局快速随机发球间隔测试</strong>（<code>U(1.6, 1.8) s</code>），以及 <strong>50 局双机全随机化 1v1 自博弈</strong>（80 秒上限、双机各自随机化、每拍必须打进对面 <code>R = 1.5 m</code> 宽幅大角靶圈且落地后才计拍）。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Figure 4: 4-Zone + 50-Match Self-Play -->
+                    <figure class="col-wide media-stage">
+                        <div id="fig-benchmark"></div>
+                        <figcaption class="media-caption">
+                            <span class="lang-en"><strong>Figure 4 — Interactive benchmark explorer:</strong> Switch between all three standard-NumPy policies; hover any Full-DR self-play bar to inspect seed, verified rallies, mean target error, and real lateral movement (<code>y_std</code>).</span>
+                            <span class="lang-zh"><strong>图 4 · 交互式盲测与全随机化双机分布：</strong>右上角可自由切换三档标准 NumPy 策略；悬停右侧柱条即可看到该局真实种子、有效连拍、靶点误差与横向跑动幅度（<code>y_std</code>）。</span>
+                        </figcaption>
+                    </figure>
+
+                    <!-- Wide 2-up self-play GIF showcase -->
+                    <div class="col-wide video-grid-2">
+                        <div class="video-tile">
+                            <div class="media-frame">
+                                <div class="video-float-pill">
+                                    <span class="accent-dot"></span>
+                                    <span class="lang-en">Full-DR 1v1 Self-Play · Wide Side View</span>
+                                    <span class="lang-zh">双机全随机化对打 · 侧面全景</span>
+                                </div>
+                                <img src="media/selfplay_side.gif" loading="lazy" alt="Dual-humanoid Full-DR wide-target self-play side view GIF">
+                            </div>
+                            <p class="media-caption">
+                                <span class="lang-en">Seed #5009 (59 verified rallies, full 80 s cap): both humanoids run identical 34.9 KB code under independent Full DR, covering 2.5 m laterally (<code>y_std = 0.55 / 0.41 m</code>) to hit wide cross-court targets (<code>0.59 m</code> error).</span>
+                                <span class="lang-zh">种子 #5009（59 拍打满 80 秒上限）：两台机器各自顶着独立随机化运行同一份 34.9 KB 代码，横向跑动覆盖 2.5 米（<code>y_std = 0.55 / 0.41 m</code>），满场对轰宽幅大角靶点（误差 <code>0.59 m</code>）。</span>
+                            </p>
+                        </div>
+                        <div class="video-tile">
+                            <div class="media-frame">
+                                <div class="video-float-pill">
+                                    <span class="accent-dot"></span>
+                                    <span class="lang-en">Full-DR 1v1 Self-Play · Baseline Angle</span>
+                                    <span class="lang-zh">双机全随机化对打 · 底线视角</span>
+                                </div>
+                                <img src="media/selfplay_end.gif" loading="lazy" alt="Dual-humanoid Full-DR wide-target self-play baseline view GIF">
+                            </div>
+                            <p class="media-caption">
+                                <span class="lang-en">Baseline view showing full-court lateral coverage, cross-court directional aiming, clean net clearance, and dynamic split-step recovery.</span>
+                                <span class="lang-zh">底线视角清晰看到双机大范围横向跑动、主动变线打大角、稳定过网弧线与动态垫步回位。</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3 Released Policies Table -->
+                    <div class="col-wide table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><span class="lang-en">Released Policy (NumPy ≥1.24)</span><span class="lang-zh">开源策略版本（标准 NumPy ≥1.24）</span></th>
+                                    <th><span class="lang-en">Exact Size</span><span class="lang-zh">精确体积</span></th>
+                                    <th><span class="lang-en">Blind i.i.d. SR</span><span class="lang-zh">纯随机盲测 (全/发)</span></th>
+                                    <th><span class="lang-en">Landing DE</span><span class="lang-zh">落点误差</span></th>
+                                    <th><span class="lang-en">All-BH / Fast-Int</span><span class="lang-zh">全反手 / 快间隔</span></th>
+                                    <th><span class="lang-en">Full-DR 1v1 Self-Play</span><span class="lang-zh">全随机化双机对打</span></th>
+                                    <th><span class="lang-en">CPU Step</span><span class="lang-zh">单步耗时</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="champ-row">
+                                    <td><strong><code>champion_compact_35kb.py</code></strong></td>
+                                    <td class="num"><strong>34,928 B</strong> (34.9 KB)</td>
+                                    <td class="num"><strong>62.5%</strong> (63.1%)</td>
+                                    <td class="num">0.61 m</td>
+                                    <td class="num"><strong>70.8%</strong> / 53.1%</td>
+                                    <td class="num"><strong>Max 59 · Mean 17.5</strong></td>
+                                    <td class="num"><strong>1.54 ms</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><code>champion_precision_35kb.py</code></td>
+                                    <td class="num"><strong>34,882 B</strong> (34.9 KB)</td>
+                                    <td class="num"><strong>63.5%</strong> (64.5%)</td>
+                                    <td class="num"><strong>0.56 m</strong></td>
+                                    <td class="num">65.6% / <strong>54.7%</strong></td>
+                                    <td class="num"><strong>Max 59</strong> · Mean 13.3</td>
+                                    <td class="num">2.11 ms</td>
+                                </tr>
+                                <tr>
+                                    <td><code>champion_readable_125kb.py</code></td>
+                                    <td class="num">125,309 B (2,112 LOC)</td>
+                                    <td class="num"><strong>63.7%</strong> (64.3%)</td>
+                                    <td class="num">0.58 m</td>
+                                    <td class="num">67.2% / 52.1%</td>
+                                    <td class="num"><strong>Max 59</strong> · Mean 16.0</td>
+                                    <td class="num">4.84 ms</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 5: Interactive Code Explorer ==================== -->
+                <section class="article-section" id="code-explorer">
+                    <div class="col-prose">
+                        <span class="section-kicker">05 · Source Code</span>
+                        <h2>
+                            <span class="lang-en">Inspect &amp; Download the Complete Code</span>
+                            <span class="lang-zh">在线浏览与下载完整开源代码</span>
+                        </h2>
+                        <div class="prose">
+                            <p class="lang-en">
+                                We release all three standard-NumPy (<code>&gt;= 1.24</code>) policies together: the <strong>34,928-byte</strong> fastest compact champion, its <strong>34,882-byte</strong> ultra-precision sibling (<code>63.5%</code> SR / <code>0.56 m</code> DE), and the <strong>uncompressed, commented 2,112-line parent</strong> — so you can read every physical equation line by line.
+                            </p>
+                            <p class="lang-zh">
+                                我们把三档完全兼容标准 NumPy（<code>&gt;= 1.24</code>）的策略全部公开：<strong>34,928 字节</strong>最快紧凑总冠、<strong>34,882 字节</strong>极致精度兄弟版（<code>63.5%</code> 回球率 / <code>0.56 m</code> 误差），以及<strong>未压缩、带完整注释的 2,112 行可读母版</strong>——直接点切标签就能逐行细读每一条物理方程。
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-wide code-explorer">
+                        <div class="code-toolbar">
+                            <div class="code-tabs" role="tablist" aria-label="Select policy source">
+                                <button type="button" data-policy="compact" aria-pressed="true">34.9 KB Champion</button>
+                                <button type="button" data-policy="precision" aria-pressed="false">34.9 KB Precision</button>
+                                <button type="button" data-policy="readable" aria-pressed="false">125.3 KB Readable</button>
+                            </div>
+                            <div class="code-actions">
+                                <button type="button" class="code-btn" id="code-wrap">Wrap: OFF</button>
+                                <button type="button" class="code-btn" id="code-copy">Copy</button>
+                                <a class="code-btn" id="code-download" href="code/champion_compact_35kb.py" download>Download .py</a>
+                            </div>
+                        </div>
+                        <div class="code-meta-strip">
+                            <span id="code-meta">34,928 B (34.9 KB) · 1.54 ms/step · 62.5% i.i.d. SR (70.8% All-BH) · 59-rally Full-DR self-play</span>
+                            <span>Standard Python + NumPy ≥1.24 · 0 Neural Nets</span>
+                        </div>
+                        <pre class="code-scroll unwrapped" id="code-content">Loading...</pre>
+                    </div>
+                </section>
+
+                <!-- ==================== Section 6: Takeaways ==================== -->
+                <section class="article-section" id="sec-takeaways">
+                    <div class="col-prose">
+                        <span class="section-kicker">06 · Takeaways</span>
+                        <h2>
+                            <span class="lang-en">Three Honest Takeaways</span>
+                            <span class="lang-zh">做完这个实验的三点真实体感</span>
+                        </h2>
+                        <ul class="clean-list">
+                            <li>
+                                <span class="lang-en"><strong>Solve the physics first, shrink the code second.</strong> Limiting length on day one starves the model of room to build real control theory like online weight estimation or friction cones. Going unconstrained first and fusing the math second gave us 3.6× smaller code, 3.1× faster CPU execution, and even stronger 1v1 self-play averages.</span>
+                                <span class="lang-zh"><strong>先把物理做透，再谈压代码。</strong>一开始就限字数会把模型憋死在简单启发式里；先放开写完备物理栈，再做代数融合瘦身，反倒同时拿到 3.6 倍更小体积、3.1 倍提速与更高的双机对打均拍。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>Rigorous evaluation is half the algorithm.</strong> Pure random serves, unpredictable timing, adversarial stress tests (All-Backhand, Fast-Interval), and Full-DR wide-target 1v1 matches leave zero room for brittle tricks — forcing the agent to write genuine control engineering.</span>
+                                <span class="lang-zh"><strong>严苛的评测设计，和演化算法本身一样重要。</strong>纯随机发球、随机节奏、全反手/快球压测以及双机全随机化宽靶对打，让任何投机取巧都行不通，逼出来的代码才真扛打。</span>
+                            </li>
+                            <li>
+                                <span class="lang-en"><strong>Clear strengths — and honest limits.</strong> This is a pure-simulation result starting from Unitree G1’s publicly known factory geometry (estimating all randomized weight and motor shifts online), not yet tested on real hardware. Pure code won’t replace neural policies when raw camera pixels are the input — yet for structured high-dynamic control, Heuristic Learning opens a remarkable path: zero GPU training, 1.54 ms CPU runtime, 34.9 KB standard Python, and code a human can read line by line.</span>
+                                <span class="lang-zh"><strong>优势很亮眼，边界也同样清楚。</strong>目前所有结果均基于纯 MuJoCo 仿真、未上真机，且以 G1 公开出厂几何为起点（随机化扰动全部在线辨识）。在直接看原始图像像素的任务里，纯代码不会取代神经网络；但在结构化高动态控制上，Heuristic Learning 给出了一条很有意思的新路——零 GPU 训练、1.54 ms 纯 CPU 跑通、34.9 KB 标准 Python，而且每一行逻辑人都能直接读懂。</span>
+                            </li>
+                        </ul>
+
+                        <div class="callout">
+                            <p class="lang-en">
+                                <strong>Want to try it or chat?</strong> Grab any of the three standard-NumPy policies above, or reach out via <a href="../../#contact">my homepage</a>. Big thanks to <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener">Jiayi Weng’s Heuristic Learning</a> for sparking this whole exploration.
+                            </p>
+                            <p class="lang-zh">
+                                <strong>欢迎试跑与交流：</strong>上方三份标准 NumPy 策略文件均已直接开放下载，更多研究动态与联系方式见 <a href="../../#contact">个人主页</a>。再次感谢 <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener">Jiayi Weng 的 Heuristic Learning</a> 带来的启发。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="wrap">
+        <span>© 2027 Chenxu Bai</span>
+        <span id="last-update"></span>
+        <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </footer>
+
+    <script src="../../scripts/theme.js"></script>
+    <script src="../../scripts/last-update.js"></script>
+    <script src="figures.js"></script>
+    <script src="blog.js"></script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 // Keep the active section in step with the sticky navigation.
 const nav = document.querySelector("#sections");
-const sections = Array.from(nav.querySelectorAll("a"), link => ({
+const sections = Array.from(nav.querySelectorAll('a[href^="#"]'), link => ({
     link, section: document.querySelector(link.hash)
-}));
+})).filter(item => item.section);
 const bar = document.querySelector(".topbar");
 const menu = document.querySelector("#menu");
 
